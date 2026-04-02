@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="젝스님트">
+<meta name="theme-color" content="#1a1209">
+<title>🐂 젝스님트 점수판</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a1209;
+  --bg2: #221a0e;
+  --surface: #2c2010;
+  --surface2: #362814;
+  --gold: #c9922a;
+  --gold-light: #e8b84b;
+  --gold-dim: rgba(201,146,42,0.15);
+  --gold-border: rgba(201,146,42,0.3);
+  --cream: #f5e6c8;
+  --cream-dim: rgba(245,230,200,0.7);
+  --cream-muted: rgba(245,230,200,0.35);
+  --red: #c0392b;
+  --red-dim: rgba(192,57,43,0.2);
+  --green: #27ae60;
+  --green-dim: rgba(39,174,96,0.2);
+  --border: rgba(201,146,42,0.2);
+  --serif: 'Playfair Display', serif;
+  --sans: 'Noto Sans KR', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 배경 패턴 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(201,146,42,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(201,146,42,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-bar {
+  position: relative;
+  z-index: 10;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: max(16px, env(safe-area-inset-top)) 16px 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.app-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.app-sub {
+  font-size: 10px;
+  color: var(--cream-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.pages {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  padding: 20px 16px;
+}
+.page.active { display: block; }
+
+/* ===== 설정 화면 ===== */
+.setup-cow {
+  text-align: center;
+  font-size: 56px;
+  margin-bottom: 8px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)}
+}
+
+.setup-title {
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--gold-light);
+  margin-bottom: 24px;
+}
+
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--cream);
+  font-size: 15px;
+  font-family: var(--sans);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9922a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.name-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.name-input-wrap {
+  position: relative;
+}
+
+.name-num {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: var(--gold);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.name-inp {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 10px 11px 28px;
+  color: var(--cream);
+  font-size: 13px;
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color .15s;
+}
+.name-inp:focus { border-color: var(--gold-border); }
+
+.round-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.rseg-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--cream-muted);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+}
+.rseg-btn.active {
+  background: var(--gold-dim);
+  border-color: var(--gold-border);
+  color: var(--gold-light);
+}
+
+.start-btn {
+  width: 100%;
+  background: var(--gold);
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity .15s, transform .1s;
+  position: relative;
+  overflow: hidden;
+}
+.start-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+}
+.start-btn:active { opacity: .85; transform: scale(0.98); }
+
+/* ===== 게임 화면 ===== */
+.round-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.round-tabs {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.round-tabs::-webkit-scrollbar { display: none; }
+
+.rtab {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  color: var(--cream-muted);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+  font-family: var(--sans);
+  background: transparent;
+}
+.rtab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+.rtab.done {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* 소머리 참조 */
+.cow-ref {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px 8px;
+}
+.cr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cr-label { font-size: 9px; color: var(--cream-muted); }
+.cr-val { font-size: 12px; font-weight: 700; color: var(--gold-light); }
+
+/* 게임 오버 배너 */
+.gameover-banner {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  display: none;
+  animation: popIn .3s ease;
+}
+@keyframes popIn {
+  from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)}
+}
+.gb-cow { font-size: 32px; margin-bottom: 6px; }
+.gb-winner {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--gold-light);
+  font-weight: 900;
+}
+.gb-sub { font-size: 12px; color: var(--cream-muted); margin-top: 4px; }
+
+/* 플레이어 카드 */
+.player-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: border-color .2s;
+  animation: slideUp .2s ease both;
+}
+@keyframes slideUp {
+  from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)}
+}
+.player-card.winner {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+}
+
+.pc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pc-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: var(--serif);
+}
+
+.pc-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cream);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-total {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1;
+}
+.pc-total.best { color: var(--gold-light); }
+.pc-total.worst { color: #e87070; }
+
+/* 라운드 점수 칸 */
+.rounds-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.rs-cell {
+  flex: 1;
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: border-color .15s;
+}
+.rs-cell.cur { border-color: var(--gold-border); }
+.rs-cell.done { border-color: rgba(39,174,96,0.3); }
+.rs-lbl { font-size: 9px; color: var(--cream-muted); display: block; margin-bottom: 2px; }
+.rs-val { font-size: 15px; font-weight: 700; color: var(--cream); font-family: var(--serif); }
+.rs-val.empty { color: var(--cream-muted); font-size: 12px; }
+
+/* 입력 */
+.inp-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.score-inp {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: var(--cream);
+  font-size: 18px;
+  font-family: var(--serif);
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+}
+
+.add-btn {
+  background: var(--gold);
+  border: none;
+  border-radius: 10px;
+  padding: 11px 20px;
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: opacity .15s;
+  flex-shrink: 0;
+}
+.add-btn:active { opacity: .8; }
+
+.done-badge {
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 700;
+  padding: 4px 10px;
+  border: 1px solid var(--green);
+  border-radius: 20px;
+  display: inline-block;
+}
+
+/* 하단 버튼 */
+.bottom-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+.next-btn {
+  flex: 1;
+  background: var(--gold);
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  display: none;
+  transition: opacity .15s;
+}
+.next-btn:active { opacity: .8; }
+
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  color: var(--cream-muted);
+  font-size: 14px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.reset-btn:hover { border-color: var(--gold-border); }
+</style>
+</head>
+<body>
+
+<div class="app-bar">
+  <div class="app-title">🐂 6 NIMMT!</div>
+  <div class="app-sub">젝스님트 점수판</div>
+</div>
+
+<div class="pages">
+
+<!-- 설정 화면 -->
+<div class="page active" id="page-setup">
+  <div class="setup-cow">🐄</div>
+  <div class="setup-title">게임 설정</div>
+
+  <div class="field">
+    <div class="field-label">인원 수</div>
+    <select id="playerCount" onchange="buildNameInputs()">
+      <option value="2">2명</option>
+      <option value="3">3명</option>
+      <option value="4" selected>4명</option>
+      <option value="5">5명</option>
+      <option value="6">6명</option>
+      <option value="7">7명</option>
+      <option value="8">8명</option>
+      <option value="9">9명</option>
+      <option value="10">10명</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <div class="field-label">플레이어 이름</div>
+    <div class="name-grid" id="nameInputs"></div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">라운드 수</div>
+    <div class="round-seg" id="roundSeg">
+      <div class="rseg-btn" onclick="setRound(3,this)">3</div>
+      <div class="rseg-btn active" onclick="setRound(4,this)">4</div>
+      <div class="rseg-btn" onclick="setRound(5,this)">5</div>
+      <div class="rseg-btn" onclick="setRound(6,this)">6</div>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">🐂 게임 시작</button>
+</div>
+
+<!-- 게임 화면 -->
+<div class="page" id="page-game">
+
+  <div class="round-header">
+    <div class="round-tabs" id="roundTabs"></div>
+  </div>
+
+  <div class="cow-ref">
+    <div class="cr-item"><div class="cr-label">일반</div><div class="cr-val">🐄 ×1</div></div>
+    <div class="cr-item"><div class="cr-label">끝자리 5</div><div class="cr-val">🐄 ×2</div></div>
+    <div class="cr-item"><div class="cr-label">10의 배수</div><div class="cr-val">🐄 ×3</div></div>
+    <div class="cr-item"><div class="cr-label">11의 배수</div><div class="cr-val">🐄 ×5</div></div>
+    <div class="cr-item"><div class="cr-label">55번</div><div class="cr-val">🐄 ×7</div></div>
+    <div class="cr-item"><div class="cr-label">승리 조건</div><div class="cr-val">최소 벌점</div></div>
+  </div>
+
+  <div class="gameover-banner" id="gameoverBanner">
+    <div class="gb-cow">🏆</div>
+    <div class="gb-winner" id="gbWinner"></div>
+    <div class="gb-sub" id="gbSub"></div>
+  </div>
+
+  <div id="playerCards"></div>
+
+  <div class="bottom-row">
+    <button class="next-btn" id="nextBtn" onclick="nextRound()">다음 라운드 →</button>
+    <button class="reset-btn" onclick="resetGame()">처음으로</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+const COLORS = [
+  {bg:'#c9922a22',text:'#e8b84b'},
+  {bg:'#c0392b22',text:'#e87070'},
+  {bg:'#27ae6022',text:'#58d68d'},
+  {bg:'#2980b922',text:'#5dade2'},
+  {bg:'#8e44ad22',text:'#bb8fce'},
+  {bg:'#d35400',text:'#f0a500'},
+  {bg:'#1abc9c22',text:'#48c9b0'},
+  {bg:'#e74c3c22',text:'#f1948a'},
+];
+const DEFAULTS = ['규동','플레이어2','플레이어3','플레이어4','플레이어5','플레이어6','플레이어7','플레이어8','플레이어9','플레이어10'];
+
+let players = [], totalRounds = 4, curRound = 1, gameOver = false;
+
+function setRound(n, el) {
+  totalRounds = n;
+  document.querySelectorAll('.rseg-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function buildNameInputs() {
+  const n = parseInt(document.getElementById('playerCount').value);
+  const wrap = document.getElementById('nameInputs');
+  wrap.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const div = document.createElement('div');
+    div.className = 'name-input-wrap';
+    div.innerHTML = `<span class="name-num">${i+1}</span><input class="name-inp" id="pname${i}" type="text" value="${DEFAULTS[i]}" placeholder="이름">`;
+    wrap.appendChild(div);
+  }
+}
+
+function startGame() {
+  const n = parseInt(document.getElementById('playerCount').value);
+  players = [];
+  for (let i = 0; i < n; i++) {
+    const name = document.getElementById('pname'+i)?.value || DEFAULTS[i];
+    players.push({ name, scores: [], color: COLORS[i % COLORS.length] });
+  }
+  curRound = 1; gameOver = false;
+  document.getElementById('page-setup').classList.remove('active');
+  document.getElementById('page-game').classList.add('active');
+  document.getElementById('gameoverBanner').style.display = 'none';
+  render();
+}
+
+function total(p) { return p.scores.reduce((a,b)=>a+b, 0); }
+
+function render() {
+  buildTabs();
+  buildCards();
+  const allInputted = players.every(p => p.scores.length >= curRound);
+  const isLast = curRound === totalRounds;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = (allInputted && !isLast && !gameOver) ? 'block' : 'none';
+}
+
+function buildTabs() {
+  const wrap = document.getElementById('roundTabs');
+  wrap.innerHTML = '';
+  for (let r = 1; r <= totalRounds; r++) {
+    const done = players.every(p => p.scores.length >= r);
+    const btn = document.createElement('div');
+    btn.className = 'rtab' + (r === curRound ? ' active' : done ? ' done' : '');
+    btn.textContent = `R${r}`;
+    const rr = r;
+    if (done || r === curRound) btn.onclick = () => { curRound = rr; render(); };
+    wrap.appendChild(btn);
+  }
+}
+
+function buildCards() {
+  const wrap = document.getElementById('playerCards');
+  wrap.innerHTML = '';
+  const totals = players.map(total);
+  const minT = Math.min(...totals);
+  const maxT = Math.max(...totals);
+  const allDone = players.every(p => p.scores.length >= totalRounds);
+
+  players.forEach((p, i) => {
+    const tot = total(p);
+    const isWinner = allDone && tot === minT;
+    const isWorst = allDone && tot === maxT && minT !== maxT;
+    const hasThisRound = p.scores.length >= curRound;
+
+    const card = document.createElement('div');
+    card.className = 'player-card' + (isWinner ? ' winner' : '');
+    card.style.animationDelay = (i * 0.04) + 's';
+
+    const roundsHTML = Array.from({length: totalRounds}, (_, ri) => {
+      const isCur = ri + 1 === curRound;
+      const isDone = p.scores[ri] !== undefined;
+      const val = p.scores[ri];
+      return `<div class="rs-cell${isCur?' cur':''}${isDone?' done':''}">
+        <span class="rs-lbl">R${ri+1}</span>
+        <span class="rs-val${!isDone?' empty':''}">${isDone ? val : '—'}</span>
+      </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="pc-top">
+        <div class="pc-avatar" style="background:${p.color.bg};color:${p.color.text};">${p.name.charAt(0)}</div>
+        <div class="pc-name">${p.name}${isWinner?' 🏆':''}</div>
+        <div class="pc-total${isWinner?' best':isWorst?' worst':''}">${tot}</div>
+      </div>
+      <div class="rounds-row">${roundsHTML}</div>
+      ${!hasThisRound && !gameOver
+        ? `<div class="inp-row">
+            <input class="score-inp" type="number" min="0" max="66" id="inp${i}" placeholder="0">
+            <button class="add-btn" onclick="addScore(${i})">입력</button>
+          </div>`
+        : `<div style="text-align:center;"><span class="done-badge">✓ 완료</span></div>`
+      }
+    `;
+    wrap.appendChild(card);
+
+    if (!hasThisRound && !gameOver) {
+      const inp = card.querySelector(`#inp${i}`);
+      inp?.addEventListener('keydown', e => { if (e.key === 'Enter') addScore(i); });
+    }
+  });
+}
+
+function addScore(i) {
+  if (gameOver || players[i].scores.length >= curRound) return;
+  const inp = document.getElementById('inp'+i);
+  const val = parseInt(inp.value);
+  if (isNaN(val) || val < 0) return;
+  while (players[i].scores.length < curRound - 1) players[i].scores.push(0);
+  players[i].scores.push(val);
+  inp.value = '';
+  const allInputted = players.every(p => p.scores.length >= curRound);
+  if (allInputted && curRound === totalRounds) endGame();
+  render();
+}
+
+function nextRound() { curRound++; render(); }
+
+function endGame() {
+  gameOver = true;
+  const totals = players.map(total);
+  const minT = Math.min(...totals);
+  const winners = players.filter(p => total(p) === minT);
+  const banner = document.getElementById('gameoverBanner');
+  banner.style.display = 'block';
+  document.getElementById('gbWinner').textContent = winners.map(w => w.name).join(', ') + ' 우승!';
+  document.getElementById('gbSub').textContent = `벌점 ${minT}점 · ${totalRounds}라운드 종료`;
+  render();
+}
+
+function resetGame() {
+  document.getElementById('page-game').classList.remove('active');
+  document.getElementById('page-setup').classList.add('active');
+}
+
+buildNameInputs();
+</script>
+</body>
+</html>
